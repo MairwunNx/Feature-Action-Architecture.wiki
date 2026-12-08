@@ -1,0 +1,1 @@
+🍕 [Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture) · 🍰 [Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture), the same idea for client apps · 📦 [Capsa](https://github.com/MairwunNx/Capsa) · MIT license
