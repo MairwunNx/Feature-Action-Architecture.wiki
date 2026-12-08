@@ -23,4 +23,5 @@
 - [Examples](Examples)
 - [AI agents](AI-agents)
 - [Comparison](Comparison)
+- [Edge cases](Edge-cases)
 - [Tradeoffs](Tradeoffs)

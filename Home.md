@@ -31,6 +31,7 @@ Read the pages in this order the first time. Each one takes three to five minute
 | [Examples](Examples) | The link shortener in nine stacks |
 | [AI agents](AI-agents) | The skills that teach your agent FAA |
 | [Comparison](Comparison) | FAA next to layered architecture, Clean Architecture, Vertical Slice Architecture, and Feature-Sliced Design |
+| [Edge cases](Edge-cases) | Transactions, side effects, jobs, auth, caching, and other cases the rules leave open |
 | [Tradeoffs](Tradeoffs) | When to bend the rules, and what FAA doesn’t solve |
 
 ## About the examples

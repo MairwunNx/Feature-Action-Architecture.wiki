@@ -13,10 +13,10 @@ FAA borrows from several architectures. Here is what it keeps and what it change
 
 ## Feature-Sliced Design
 
-FAA adapts [Feature-Sliced Design](https://feature-sliced.design/), an architecture for frontends, to backends. It keeps the idea of layers with imports going down and slices that never import each other. It drops the frontend layers (`pages`, `widgets`, `processes`) and replaces the UI segments with backend ones: the action, the handler, the queries.
+[Feature-Sliced Design](https://feature-sliced.design/) is a methodology for frontends, and FAA borrows its folder names: `app`, `features`, `entities`, `shared`. The two don’t overlap. FSD lays out a UI, FAA lays out a backend. FAA slices by scenario: one feature per user scenario, with one action. It keeps the layers with imports going down and slices that never import each other. It drops the frontend layers (`pages`, `widgets`, `processes`) and replaces the UI segments with backend ones: the action, the handler, the queries.
 
 ## Capability Slice Architecture
 
 [Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture) grows from FAA and brings the same instinct to client apps with declarative UI. A screen splits into capabilities, each with its own slice of state, the way FAA splits a backend into features. [Capsa](https://github.com/MairwunNx/Capsa) implements it on Kotlin Multiplatform.
 
-Next: [Tradeoffs](Tradeoffs).
+Next: [Edge cases](Edge-cases).

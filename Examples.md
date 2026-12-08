@@ -6,7 +6,7 @@ Every example is the same link shortener. CI builds and tests each of them on ev
 - `GET /{code}` redirects with 302 and counts the click. An unknown code gets 404.
 - `GET /links/top?limit=N` lists the most opened links, at most ten.
 
-Three features (`shorten-link`, `open-link`, `top-links`), one entity (`link`), a unit test of the shorten action with fakes, and an end-to-end test through the real wiring with an in-memory database.
+Three features (`shorten-link`, `open-link`, `top-links`), one entity (`link`), a unit test of each action with fakes, and an end-to-end test through the real wiring with an in-memory database.
 
 | Stack | DI | How a feature hides its internals | Example |
 |---|---|---|---|

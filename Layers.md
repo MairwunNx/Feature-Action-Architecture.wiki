@@ -7,17 +7,17 @@
 
 | Layer | Imports from | Holds | Never holds |
 |---|---|---|---|
-| 🏗️ **App** | Features, Entities, Shared | The DI wiring, the routes, the server, middleware wiring, the error mapping | Business logic, queries, domain types |
-| ⚡ **Features** | Entities, Shared | Actions, HTTP handlers, queries only this feature runs, local helpers, request and response types | Imports of another feature or of App |
-| 📦 **Entities** | Shared | The model, generic CRUD (the DAL), domain logic 2+ features share, the cache of the entity | Imports of another entity, of a feature, or of App |
-| 🔧 **Shared** | external packages only | `infra/`: DB driver, config, logger. `lib/`: pure helpers, shared errors. `api/`: HTTP primitives, reusable middleware | Business logic, domain types |
+| 🏗️ **App** | Features, Entities, Shared | The DI wiring, the routes, the server, middleware wiring, the error mapping, the schema run at startup | Business logic, queries, domain types |
+| ⚡ **Features** | Entities, Shared | Actions, HTTP handlers and other triggers, queries only this feature runs, local helpers, request and response types | Imports of another feature or of App |
+| 📦 **Entities** | Shared | The model and its schema, generic CRUD (the DAL), domain logic and queries 2+ features share | Imports of another entity, of a feature, or of App |
+| 🔧 **Shared** | external packages only | `infra/`: DB driver, config, logger, ports such as a mailer. `lib/`: technical helpers such as a generic cache, shared errors. `api/`: HTTP primitives, reusable middleware | Business logic, domain types |
 
-## A feature is a user scenario
+## A feature is a scenario
 
-A feature implements something a user or a client triggers: shorten a link, open it, see the top. Internal mechanisms are not features:
+A feature implements a scenario: shorten a link, open it, see the top. A user or a client triggers most scenarios, but a schedule, a queue, or a command can trigger one too:
 
-- **A cron job or a queue worker** is a mechanism. The scheduler lives in `shared/infra/`, `app/` starts it, and the business step it runs is an action, often of an existing feature.
-- **A middleware** such as an auth guard lives in `shared/api/`, and `app/` attaches it to routes.
+- **A scheduled or queued scenario** is a feature named after its verb, such as `features/expire-links/`. Its action holds the business step. Its trigger, a schedule, a queue consumer, or a CLI command, is an adapter in the feature, as thin as the HTTP handler. The scheduler and the queue client live in `shared/infra/`, and `app/` registers the trigger. [Edge cases](Edge-cases) shows the folder.
+- **A middleware** such as an auth guard is no feature: it lives in `shared/api/`, and `app/` attaches it to routes.
 
 ## Groups of features
 
@@ -25,15 +25,26 @@ A folder can group features for order: `features/leaderboard/race/` and `feature
 
 ## The order of wiring
 
-The app layer creates dependencies in the order of the layers: shared, then entities, then features, then handlers. The order of the container mirrors the imports:
+The app layer creates dependencies in the order of the layers: shared, entities, features, handlers. The order of the container mirrors the imports. Before the server starts, `app/` runs the schema of each entity, unless the stack’s migration tool does. The TypeScript example, `app/container.ts`:
 
 ```ts
-createInjector()
-  .provideValue("config", config)                       // shared
-  .provideFactory("db", openDb)
-  .provideFactory("linkDal", createLinkDal)              // entities
-  .provideFactory("shortenLink", createShortenLinkAction) // features
-  .provideFactory("shortenLinkHandler", createShortenLinkHandler);
+/** Wires the layers bottom up: shared, entities, features. Then creates the table. */
+export const createContainer = (config: Config = loadConfig()) => {
+  const container = createInjector()
+    .provideValue("config", config)
+    .provideFactory("db", openDb)
+    .provideValue("newCode", () => newCode())
+    .provideFactory("linkDal", createLinkDal)
+    .provideFactory("shortenLink", createShortenLinkAction)
+    .provideFactory("shortenLinkHandler", createShortenLinkHandler)
+    .provideFactory("openLink", createOpenLinkAction)
+    .provideFactory("openLinkHandler", createOpenLinkHandler)
+    .provideFactory("topLinksQuery", createTopLinksQuery)
+    .provideFactory("topLinks", createTopLinksAction)
+    .provideFactory("topLinksHandler", createTopLinksHandler);
+  migrateLinks(container.resolve("db"));
+  return container;
+};
 ```
 
 ## One request

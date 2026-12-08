@@ -51,7 +51,7 @@ App → Features → Entities → Shared
 - A feature imports from entities and shared.
 - An entity imports from shared.
 - **No feature imports another feature**: not its code, not its types, not its errors.
-- **No entity imports another entity.** A feature reads both and joins them.
+- **No entity imports another entity.** A join of two tables is SQL, not an import: it lives in the feature’s `db/`, or in `entities/{name}/lib/queries` of the entity whose rows it returns when 2+ features run it. An ORM model may reference another entity’s model, model to model only.
 - Nothing imports from `app/` except the entry point.
 
 ```ts
@@ -59,7 +59,9 @@ App → Features → Entities → Shared
 import { createTopLinksAction } from "#features/top-links/index.ts";
 ```
 
-The fix: when two features need the same logic, move it down, into `entities/{name}/lib/` or `shared/lib/`.
+The fix: when a second feature needs the same logic, move it down that day. Domain code goes to `entities/{name}/lib/` of the entity it is about, technical code that knows no domain term to `shared/`.
+
+When no other way works, you may break the rule, marked and narrow: [Tradeoffs](Tradeoffs) shows how.
 
 ## 4. Data access lives where it’s used
 
@@ -67,9 +69,11 @@ Don’t pile every query into a global `repositories/` folder. Put each one wher
 
 | Query | Where it lives | Example |
 |---|---|---|
-| Generic CRUD | `entities/{name}/dal` | `create`, `findByCode`, `addClick` |
-| Domain logic 2+ features share | `entities/{name}/lib/` | `getOrCreate`, `deactivateExpired` |
-| A query one feature runs | `features/{name}/db/` | the ranking of `top-links` |
+| Create, read by id or by a unique key, update, delete | `entities/{name}/dal` | `create`, `findByCode`, `addClick` |
+| A query one feature runs, even a simple filter | `features/{name}/db/` | the ranking of `top-links` |
+| A query or domain logic 2+ features share | `entities/{name}/lib/` | `getOrCreate`, `deactivateExpired` |
+
+A query goes by its owner, not by its shape. It starts in the feature that runs it, and moves to `entities/{name}/lib/queries` the day a second feature needs it. A list that needs two entities gets one join query, never one DAL call per row.
 
 ```ts
 // features/top-links/db/queries.ts: only this feature ranks links
@@ -80,7 +84,9 @@ createTopLinksQuery.inject = ["db"] as const;
 
 ## 5. Dependencies are explicit
 
-No hidden globals, no `import { db }` deep inside an action. An action gets what it needs as parameters, and the app layer wires it.
+No hidden globals, no `import { db }` deep inside an action. An action gets DALs, queries, the config, and ports from `shared/infra/` (a mailer, an event bus) as parameters, and the app layer wires them. An action never calls another action.
+
+The ORM counts as infrastructure. Django model managers and Laravel facades or `DB` are framework globals: an entity’s DAL may use them, an action never does.
 
 ```ts
 // ❌ a hidden dependency on a module-level singleton
