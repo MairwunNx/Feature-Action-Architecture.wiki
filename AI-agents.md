@@ -41,11 +41,21 @@ These are the names of the Claude Code plugin. Other harnesses call them as [Eac
 
 ### The Claude Code plugin
 
+This turns it on in all your projects:
+
 ```sh
 claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
 ```
 
-The plugin lives outside your project and follows `master`. Claude Code before 2.1.275 has no `--marketplace`: run `claude plugin marketplace add MairwunNx/Feature-Action-Architecture`, then `claude plugin install faa@faa`.
+Or **only in this project**: the plugin lands in `.claude/settings.json`, and your team gets it through git:
+
+```sh
+claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture --scope project
+```
+
+`--scope local` writes to `.claude/settings.local.json` instead: the plugin is yours alone, in this project only. In a project without FAA the plugin costs only the five skill descriptions, about 500 tokens, since an agent reads a skill’s body when it loads that skill.
+
+The plugin follows `master`. Claude Code before 2.1.275 has no `--marketplace`: run `claude plugin marketplace add MairwunNx/Feature-Action-Architecture`, then `claude plugin install faa@faa`.
 
 ### The other harnesses
 
@@ -53,7 +63,7 @@ The plugin lives outside your project and follows `master`. Claude Code before 2
 npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
 ```
 
-It puts the skills into `.agents/skills/` of your project. Without Node.js, the script does the same:
+It puts the skills into `.agents/skills/` of your project. When it asks for the agents, leave out Claude Code if it has the plugin: otherwise the skills land in `.claude/skills/` too, and Claude Code sees them twice. Without Node.js, the script does the same:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/MairwunNx/Feature-Action-Architecture/master/tools/install-skills.sh | sh -s -- --agents
