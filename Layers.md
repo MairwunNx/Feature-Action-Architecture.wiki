@@ -7,10 +7,10 @@
 
 | Layer | Imports from | Holds | Never holds |
 |---|---|---|---|
-| 🏗️ **App** | Features, Entities, Shared | The DI wiring, the routes, the server, middleware wiring, the error mapping, the schema run at startup | Business logic, queries, domain types |
-| ⚡ **Features** | Entities, Shared | Actions, HTTP handlers and other triggers, queries only this feature runs, local helpers, request and response types | Imports of another feature or of App |
-| 📦 **Entities** | Shared | The model and its schema, generic CRUD (the DAL), domain logic and queries 2+ features share | Imports of another entity, of a feature, or of App |
-| 🔧 **Shared** | external packages only | `infra/`: DB driver, config, logger, ports such as a mailer. `lib/`: technical helpers such as a generic cache, shared errors. `api/`: HTTP primitives, reusable middleware | Business logic, domain types |
+| **App** | Features, Entities, Shared | The DI wiring, the routes, the server, middleware wiring, the error mapping, the schema run at startup | Business logic, queries, domain types |
+| **Features** | Entities, Shared | Actions, HTTP handlers and other triggers, queries only this feature runs, local helpers, request and response types | Imports of another feature or of App |
+| **Entities** | Shared | The model and its schema, generic CRUD (the DAL), domain logic and queries 2+ features share | Imports of another entity, of a feature, or of App |
+| **Shared** | external packages only | `infra/`: DB driver, config, logger, ports such as a mailer. `lib/`: technical helpers such as a generic cache, shared errors. `api/`: HTTP primitives, reusable middleware | Business logic, domain types |
 
 ## A feature is a scenario
 

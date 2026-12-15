@@ -1,4 +1,4 @@
-# 🍕 Feature-Action Architecture
+# Feature-Action Architecture
 
 Feature-Action Architecture (FAA) is an architecture for backends. You slice the code by feature instead of by technical role, and each user scenario becomes one action: a function that gets its dependencies explicitly. FAA fits any language and any framework.
 
